@@ -1,0 +1,99 @@
+import { z } from "zod";
+import { PRODUCTS } from "./catalog";
+import { SITE } from "./site";
+
+/**
+ * Form handling for the static site. Forms are checked in the browser and then
+ * posted to a form service that emails contact@rglobalstack.com.
+ * Default: FormSubmit (no sign-up; the first message sends an activation email).
+ */
+export const FORM_ENDPOINT = (process.env.NEXT_PUBLIC_FORM_ENDPOINT || `https://formsubmit.co/ajax/${SITE.email}`).trim();
+
+const text = (max: number) => z.string().trim().max(max);
+const required = (label: string, max: number) =>
+  z.string({ error: `Please enter ${label}.` }).trim().min(1, `Please enter ${label}.`).max(max, `${label} is too long.`);
+const phone = z.string().trim().max(40).regex(/^[+()\d\s.-]*$/, "Use digits, spaces and + only.").optional().default("");
+
+export const quoteSchema = z.object({
+  category: z.enum(["enterprise-ssd", "fiber-cables", "both"], { error: "Please choose what you need." }),
+  product: text(80).optional().default(""),
+  quantity: required("a quantity", 80),
+  details: required("the models or specifications", 4000),
+  name: required("your name", 120),
+  company: required("your company", 160),
+  email: z.string().trim().email("Please enter a valid email address.").max(200),
+  phone,
+  country: required("the delivery country", 80),
+  requiredBy: text(20).optional().default(""),
+  incoterm: text(60).optional().default(""),
+  sampleReport: text(5).optional().default(""),
+  consent: z.literal("yes", { message: "Please tick the consent box." }),
+});
+
+export const contactSchema = z.object({
+  name: required("your name", 120),
+  email: z.string().trim().email("Please enter a valid email address.").max(200),
+  company: text(160).optional().default(""),
+  phone,
+  subject: text(80).optional().default("General question"),
+  message: required("a message", 4000),
+  consent: z.literal("yes", { message: "Please tick the consent box." }),
+});
+
+export type Built = { subject: string; email: string; rows: [string, string][]; ack: string };
+
+const CAT: Record<string, string> = { "enterprise-ssd": "Enterprise SSDs", "fiber-cables": "Pre-terminated fiber cables", both: "SSDs and fiber cables" };
+
+export const FORMS = {
+  quote: {
+    schema: quoteSchema,
+    build: (d: z.infer<typeof quoteSchema>): Built => ({
+      subject: `Quote request: ${CAT[d.category]} for ${d.company} (${d.country})`,
+      email: d.email,
+      ack: "Thank you. Your quote request is with our team, and we'll reply by email within one business day.",
+      rows: [
+        ["Category", CAT[d.category]],
+        ["Product line", PRODUCTS.find((p) => p.slug === d.product)?.name || "Not specified"],
+        ["Quantity", d.quantity],
+        ["Models / specifications", d.details],
+        ["Name", d.name],
+        ["Company", d.company],
+        ["Phone", d.phone || "—"],
+        ["Delivery country", d.country],
+        ["Needed by", d.requiredBy || "—"],
+        ["Shipping terms", d.incoterm || "—"],
+        ["Sample report requested", d.sampleReport === "yes" ? "Yes" : "No"],
+      ],
+    }),
+  },
+  contact: {
+    schema: contactSchema,
+    build: (d: z.infer<typeof contactSchema>): Built => ({
+      subject: `Website contact: ${d.subject} from ${d.name}`,
+      email: d.email,
+      ack: "Thank you for getting in touch. We'll reply by email soon.",
+      rows: [
+        ["Topic", d.subject],
+        ["Name", d.name],
+        ["Company", d.company || "—"],
+        ["Phone", d.phone || "—"],
+        ["Message", d.message],
+      ],
+    }),
+  },
+} as const;
+
+export type FormKind = keyof typeof FORMS;
+
+/** Payload in FormSubmit's format; other services ignore the underscore fields. */
+export function toPayload(b: Built): Record<string, string> {
+  const out: Record<string, string> = {
+    _subject: b.subject,
+    _replyto: b.email,
+    _template: "table",
+    _captcha: "false",
+  };
+  for (const [k, v] of b.rows) out[k] = v;
+  out.email = b.email; // FormSubmit uses this field as the reply-to address
+  return out;
+}

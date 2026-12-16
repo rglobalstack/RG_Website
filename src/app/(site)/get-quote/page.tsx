@@ -12,13 +12,7 @@ export const metadata = pageMeta({
   path: "/get-quote",
 });
 
-export default async function GetQuotePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const sp = await searchParams;
-  const productParam = typeof sp.product === "string" ? sp.product : undefined;
-  const product = PRODUCTS.find((p) => p.slug === productParam);
-  const categoryParam = typeof sp.category === "string" ? sp.category : undefined;
-  const category = product?.category || (["enterprise-ssd", "fiber-cables"].includes(categoryParam || "") ? categoryParam : undefined);
-
+export default function GetQuotePage() {
   return (
     <>
       <section className="page-hero">
@@ -34,8 +28,6 @@ export default async function GetQuotePage({ searchParams }: { searchParams: Pro
             <QuoteForm
               countries={COUNTRIES}
               products={PRODUCTS.map((p) => ({ value: p.slug, label: p.name, category: p.category }))}
-              defaultCategory={category}
-              defaultProduct={product?.slug}
             />
           </div>
           <aside className="stack">

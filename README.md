@@ -1,12 +1,14 @@
 # RGlobalstack website
 
-Production website for **RGlobalstack**: enterprise SSDs and pre-terminated fiber cables, tested in India and delivered worldwide in 10–15 days.
+Website for **RGlobalstack**: enterprise SSDs and pre-terminated fiber cables, tested in India and delivered worldwide in 10–15 days.
 
-- **Framework:** Next.js 16 (App Router, React 19, TypeScript), server-rendered for SEO
+- **Framework:** Next.js 16 (App Router, React 19, TypeScript), exported as static HTML for SEO and speed
 - **Styling:** one design-system stylesheet, `src/app/globals.css` (no UI framework)
-- **Admin panel:** `/control-centre` (product photos, footer and social links, SEO and About text, enquiries, password)
-- **Forms:** Get a quote and Contact us are emailed to `contact@rglobalstack.com` over SMTP, with a copy kept in the admin panel
-- **Hosting:** Docker on a Linux server, Caddy for automatic HTTPS (Let's Encrypt), deployed by GitHub Actions on every push to `main`
+- **Hosting:** GitHub Pages with a custom domain and free HTTPS, published by GitHub Actions on every push to `main`
+- **Forms:** Get a quote and Contact us are checked in the browser and sent through [FormSubmit](https://formsubmit.co) to `contact@rglobalstack.com`
+- **Editing content:** `src/lib/content.ts` (footer, social links, SEO text, About copy, product photos), edited on github.com
+
+> A server version with an admin panel at `/control-centre`, SMTP email and password reset is kept on the `server-version` branch.
 
 ## Pages
 
@@ -19,104 +21,80 @@ Production website for **RGlobalstack**: enterprise SSDs and pre-terminated fibe
 | `/about`, `/contact`, `/get-quote` | Company, contact form, quote form |
 | `/privacy-policy`, `/terms` | Legal pages |
 | `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest` | SEO and app metadata |
-| `/control-centre` | Admin sign-in (not indexed) |
 
 Every page has its own title, description, canonical URL, Open Graph and Twitter tags. Structured data (JSON-LD) covers Organization, WebSite, Product, FAQ and breadcrumbs.
 
 Product content lives in `src/lib/catalog.ts`. Company details (address, phone, email) live in `src/lib/site.ts`.
 
-## Admin panel
+## Editing content (no admin panel)
 
-Open `https://rglobalstack.com/control-centre`.
+GitHub Pages only serves fixed files, so content changes are made in the code and published automatically:
 
-- **Account:** `infraforai@rglobalstack.com`. No password is stored in this repository.
-  - Either set `ADMIN_INITIAL_PASSWORD` (12+ characters, letters and numbers) before the first start,
-  - or leave it empty and use **Forgot password**: a reset link is emailed to the admin address and works for **10 minutes**, once.
-- **Product images:** upload a photo for each category and product line. Uploads are converted to WebP, resized to 1600 px max and stripped of camera metadata. Until a photo is uploaded, the site shows its built-in illustration.
-- **Footer & social:** Instagram, LinkedIn and X icons can each be switched on with a link (all off at launch), plus the X handle and share image used in meta tags, the footer blurb, and which contact details show.
-- **SEO & about text:** home title, title template, meta description, keywords, Google Search Console verification code, and the About page text.
-- **Enquiries:** every form submission, newest first, with whether the email went out.
+1. Open `src/lib/content.ts` on github.com and click the pencil icon.
+2. Change the text, or for a social icon set `enabled: true` and paste the profile URL.
+3. Click **Commit changes**. The site rebuilds and is live a few minutes later (see the **Actions** tab).
 
-Sessions last 8 hours, cookies are HTTP-only and same-site, sign-in is rate limited, and a password change or reset signs out every other session.
+**Product photos:** upload a `.webp` or `.jpg` (about 1600 px wide, under 300 KB) to `public/products/` with **Add file › Upload files**, then add a line to `MEDIA` in `src/lib/content.ts`, for example:
 
-Admin data (account, settings, enquiries, photos) is stored in `DATA_DIR` (a Docker volume in production). Back it up with:
-
-```bash
-docker run --rm -v rglobalstack_app-data:/data -v "$PWD":/backup busybox tar czf /backup/rg-data-$(date +%F).tgz -C /data .
+```ts
+export const MEDIA: Record<string, ProductMedia> = {
+  "nvme-u2-u3-ssd": { image: "/products/nvme-u2.webp", alt: "Micron 7450 U.3 enterprise SSD" },
+};
 ```
+
+Product keys are the `slug` values in `src/lib/catalog.ts`; category photos use `"category:enterprise-ssd"` or `"category:fiber-cables"`. Social media links start disabled, and only enabled links appear in the footer and in the page meta tags.
+
+## Forms
+
+Forms post to `https://formsubmit.co/ajax/contact@rglobalstack.com` by default. FormSubmit needs no sign-up:
+
+1. Make sure the `contact@rglobalstack.com` mailbox exists and receives mail.
+2. Send one test message from the live Contact page.
+3. Open the activation email FormSubmit sends to that mailbox and confirm. Messages are delivered from then on.
+
+After activation FormSubmit shows a private alias address. To keep the email address out of the page source, add it as a repository variable `FORM_ENDPOINT` (for example `https://formsubmit.co/ajax/<alias>`) and re-run the workflow. Any other service that accepts JSON posts (Formspree, Web3Forms, Getform) can be used the same way.
 
 ## Local development
 
 ```bash
-cp .env.example .env      # fill SESSION_SECRET at least
-npm install
-npm run dev               # http://localhost:3000
-npm run typecheck
-npm run build
+npm ci
+npm run dev        # http://localhost:3000
+npm run build      # static site in ./out
+npx serve out      # preview the built site
 ```
 
-Without SMTP settings, form submissions are still saved and the server logs that email is not configured.
+## Deployment (GitHub Pages)
 
-## Deployment
+`.github/workflows/deploy.yml` type-checks, builds the static site and publishes `./out` to GitHub Pages.
 
-The workflow `.github/workflows/deploy.yml` builds a Docker image, pushes it to GitHub Container Registry, then connects to the server over SSH and restarts the app with Docker Compose. Caddy (in `deploy/`) requests and renews the HTTPS certificate automatically.
+One-time setup in the repository:
 
-### 1. Server
+1. **Settings › Pages:** Source = **GitHub Actions**, Custom domain = `rglobalstack.com`.
+2. After DNS is in place and the certificate is issued, tick **Enforce HTTPS**.
 
-Any Ubuntu 22.04/24.04 VPS with 1 vCPU, 1–2 GB RAM and a public IPv4 address is enough (for example DigitalOcean, Hetzner, AWS Lightsail or Linode).
+Optional repository variables (**Settings › Secrets and variables › Actions › Variables**): `SITE_URL` (defaults to `https://rglobalstack.com`) and `FORM_ENDPOINT`.
 
-```bash
-sudo bash deploy/server-setup.sh
-```
+### DNS
 
-This installs Docker, creates a `deploy` user and `/opt/rglobalstack`, opens ports 22, 80 and 443, and prints the server's IP.
-
-Create an SSH key pair for GitHub Actions (on your computer), add the **public** key to `/home/deploy/.ssh/authorized_keys` on the server, and keep the **private** key for the next step:
-
-```bash
-ssh-keygen -t ed25519 -f rg_deploy -C "github-actions-deploy" -N ""
-```
-
-### 2. GitHub secrets
-
-In the repository, open **Settings > Secrets and variables > Actions** and add:
-
-| Secret | Value |
-| --- | --- |
-| `VPS_HOST` | Server IP address |
-| `VPS_USER` | `deploy` |
-| `VPS_SSH_KEY` | Contents of the private key file `rg_deploy` |
-| `VPS_PORT` | Optional, defaults to 22 |
-| `SESSION_SECRET` | Output of `openssl rand -base64 48` |
-| `ADMIN_INITIAL_PASSWORD` | Optional first admin password (or use Forgot password) |
-| `SMTP_HOST` | e.g. `smtp.zoho.in` or `smtp.gmail.com` |
-| `SMTP_PORT` | `465` |
-| `SMTP_SECURE` | `true` |
-| `SMTP_USER` | `contact@rglobalstack.com` |
-| `SMTP_PASS` | That mailbox's SMTP or app password |
-| `MAIL_TO` | Optional, defaults to `contact@rglobalstack.com` |
-| `MAIL_FROM` | Optional, defaults to `RGlobalstack Website <contact@rglobalstack.com>` |
-
-Optionally add a repository **variable** `SITE_DOMAIN` (defaults to `rglobalstack.com`).
-
-Until `VPS_HOST` is set, pushes build the image but skip the deploy step.
-
-### 3. DNS
-
-At the domain registrar, set:
+At the domain registrar for `rglobalstack.com`, remove any parking or forwarding records for `@` and `www`, then add:
 
 | Type | Name | Value |
 | --- | --- | --- |
-| A | `@` | server IPv4 address |
-| A | `www` | server IPv4 address (or CNAME `www` to `rglobalstack.com`) |
+| A | @ | 185.199.108.153 |
+| A | @ | 185.199.109.153 |
+| A | @ | 185.199.110.153 |
+| A | @ | 185.199.111.153 |
+| AAAA | @ | 2606:50c0:8000::153 |
+| AAAA | @ | 2606:50c0:8001::153 |
+| AAAA | @ | 2606:50c0:8002::153 |
+| AAAA | @ | 2606:50c0:8003::153 |
+| CNAME | www | rglobalstack.github.io |
 
-Remove any other A/AAAA records for `@` and `www` (such as the registrar's parking page). Keep MX, SPF, DKIM and other mail records as they are.
+Values from GitHub's guide "Managing a custom domain for your GitHub Pages site". DNS can take up to 24 hours to spread, and the HTTPS certificate follows once it has.
 
-Once DNS points at the server, the next deploy (or a re-run of the workflow) gets the certificate within a minute. `www` redirects to the main domain, and HTTP redirects to HTTPS.
+### Email
 
-### 4. Email
-
-The mailbox `contact@rglobalstack.com` (and `infraforai@rglobalstack.com` for password resets, which can be an alias) needs to exist with an email provider such as Zoho Mail or Google Workspace, with the provider's MX, SPF and DKIM records added at the registrar so form emails aren't marked as spam.
+The domain needs a mailbox for `contact@rglobalstack.com` (Zoho Mail or Google Workspace). Add the MX, SPF and DKIM records your mail provider gives you alongside the records above.
 
 ## Design system
 
@@ -128,6 +106,6 @@ npm run design-system
 
 ## Images and media
 
-The site ships with original vector illustrations (`src/components/Art.tsx`) drawn for this project, so it needs no third-party image licences and loads fast. Real product photos can be added from the admin panel at any time. If stock photos are used, take them only from sources whose licence allows free commercial use without attribution (for example Unsplash or Pexels) and keep a note of each source.
+The site ships with original vector illustrations (`src/components/Art.tsx`) drawn for this project, so it needs no third-party image licences and loads fast. If stock photos are used, take them only from sources whose licence allows free commercial use without attribution (for example Unsplash or Pexels) and keep a note of each source.
 
 Fonts: Inter (SIL Open Font License), self-hosted through `@fontsource-variable/inter`.

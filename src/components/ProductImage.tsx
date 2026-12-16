@@ -1,6 +1,6 @@
 import Art from "./Art";
 import type { Product, Category } from "@/lib/catalog";
-import type { ProductMedia } from "@/lib/store";
+import type { ProductMedia } from "@/lib/content";
 
 /** Shows the uploaded photo when there is one, otherwise the built-in illustration. */
 export default function ProductImage({

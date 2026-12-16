@@ -1,7 +1,7 @@
 import Link from "next/link";
 import ProductImage from "@/components/ProductImage";
 import { CATEGORIES, productPath, productsIn } from "@/lib/catalog";
-import { getAllMedia } from "@/lib/store";
+import { getAllMedia } from "@/lib/content";
 import { JsonLd, breadcrumbJsonLd, pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({

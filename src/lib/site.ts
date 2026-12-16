@@ -1,5 +1,5 @@
 // Fixed company facts. Editable copy (about text, footer, social links,
-// meta tags) lives in the admin-managed settings store (see lib/store.ts).
+// meta tags) lives in lib/content.ts, which you can edit on github.com.
 
 export const SITE = {
   name: "RGlobalstack",
@@ -28,3 +28,6 @@ export const NAV = [
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ] as const;
+
+/** Full URL for a site path, with the trailing slash GitHub Pages serves. */
+export const absUrl = (path: string) => `${SITE.url}${path === "/" || path === "" ? "/" : path.replace(/\/?$/, "/")}`;

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { FieldError, FormResult, Honeypot, useEnquiry } from "./EnquiryForm";
 
 type Opt = { value: string; label: string };
@@ -8,11 +9,26 @@ type Opt = { value: string; label: string };
 export default function QuoteForm({
   countries, products, defaultCategory, defaultProduct,
 }: { countries: string[]; products: (Opt & { category: string })[]; defaultCategory?: string; defaultProduct?: string }) {
-  const { status, onSubmit } = useEnquiry("/api/quote");
+  const { status, onSubmit } = useEnquiry("quote");
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // Pre-fill from links such as /get-quote/?product=nvme-u2-u3 (the site is static, so this runs in the browser).
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form) return;
+    const sp = new URLSearchParams(window.location.search);
+    const product = products.find((p) => p.value === sp.get("product"));
+    const cat = product?.category || sp.get("category");
+    if (product) { const sel = form.elements.namedItem("product") as HTMLSelectElement | null; if (sel) sel.value = product.value; }
+    if (cat === "enterprise-ssd" || cat === "fiber-cables") {
+      const radio = form.querySelector<HTMLInputElement>(`input[name="category"][value="${cat}"]`);
+      if (radio) radio.checked = true;
+    }
+  }, [products]);
   const inv = (n: string) => (status.fieldErrors?.[n] ? { "aria-invalid": true as const, "aria-describedby": `${n}-error` } : {});
 
   return (
-    <form className="form" onSubmit={onSubmit} noValidate={false}>
+    <form ref={formRef} className="form" onSubmit={onSubmit} noValidate={false}>
       <Honeypot />
       <fieldset style={{ border: 0, padding: 0, margin: 0 }} className="form">
         <legend className="label" style={{ marginBottom: 8 }}>What do you need?<span className="req" style={{ color: "var(--color-danger)" }}>*</span></legend>

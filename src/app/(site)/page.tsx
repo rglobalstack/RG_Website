@@ -4,7 +4,7 @@ import { Circuit, Routes } from "@/components/Art";
 import ProductImage from "@/components/ProductImage";
 import { IconBox, IconDoc, IconGlobe, IconReport, IconRuler, IconServer, IconShield, IconTruck } from "@/components/Icons";
 import { CATEGORIES, FAQ, PRODUCTS, TRANSIT, productPath } from "@/lib/catalog";
-import { getAllMedia } from "@/lib/store";
+import { getAllMedia } from "@/lib/content";
 import { JsonLd } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 

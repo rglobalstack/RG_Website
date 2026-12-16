@@ -1,11 +1,13 @@
 import type { MetadataRoute } from "next";
+
+export const dynamic = "force-static";
 import { CATEGORIES, PRODUCTS, productPath } from "@/lib/catalog";
-import { SITE } from "@/lib/site";
+import { absUrl } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   const page = (path: string, priority: number, changeFrequency: "weekly" | "monthly" | "yearly" = "monthly") =>
-    ({ url: `${SITE.url}${path}`, lastModified: now, changeFrequency, priority });
+    ({ url: absUrl(path), lastModified: now, changeFrequency, priority });
   return [
     page("", 1, "weekly"),
     page("/products", 0.9, "weekly"),

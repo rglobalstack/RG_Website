@@ -16,15 +16,15 @@ export default function Privacy() {
         <h2>Information we collect</h2>
         <ul>
           <li><strong>Enquiry details.</strong> When you use the quote or contact forms we collect your name, company, email, phone number, delivery country and the details of your request.</li>
-          <li><strong>Technical data.</strong> Our server records basic request data such as IP address and browser type for security and to prevent abuse. We do not use advertising or tracking cookies.</li>
+          <li><strong>Technical data.</strong> Our website host (GitHub Pages) and our form service may record basic request data such as IP address and browser type for security and to prevent abuse. We do not use advertising or tracking cookies.</li>
         </ul>
         <h2>How we use it</h2>
         <ul>
           <li>To reply to your enquiry, prepare quotes and fulfil orders.</li>
-          <li>To keep the website secure, including rate limiting and spam filtering.</li>
+          <li>To keep the website secure, including spam filtering.</li>
           <li>To meet legal, tax and export record-keeping obligations.</li>
         </ul>
-        <p>We do not sell your information. We share it only with service providers who help us run the business (for example email hosting, couriers and customs brokers), and only as needed for that purpose.</p>
+        <p>We do not sell your information. We share it only with service providers who help us run the business (for example website hosting, the form service that delivers enquiries to our inbox, email hosting, couriers and customs brokers), and only as needed for that purpose.</p>
         <h2>Retention</h2>
         <p>Enquiries are kept for as long as needed to respond and for a reasonable period afterwards. Order records are kept for the period required by law.</p>
         <h2>Your rights</h2>

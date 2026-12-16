@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getSettings } from "@/lib/store";
+import { getSettings } from "@/lib/content";
 import { SITE, addressLine } from "@/lib/site";
 import { JsonLd, breadcrumbJsonLd, pageMeta } from "@/lib/seo";
 

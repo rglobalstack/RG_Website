@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { FORMS, FORM_ENDPOINT, toPayload, type FormKind } from "@/lib/forms";
+import { SITE } from "@/lib/site";
 
 type Status = { kind: "idle" | "sending" | "ok" | "error"; message?: string; fieldErrors?: Record<string, string> };
 
-/** Posts the form as JSON to the given API route and shows the result inline. */
-export function useEnquiry(endpoint: string) {
+/** Checks the form in the browser, then sends it to the form service, which emails it to us. */
+export function useEnquiry(kind: FormKind) {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -13,18 +15,47 @@ export function useEnquiry(endpoint: string) {
     const form = e.currentTarget;
     const data: Record<string, string> = {};
     new FormData(form).forEach((v, k) => { if (typeof v === "string") data[k] = v; });
+
+    // Honeypot: bots fill the hidden field. Pretend it worked.
+    if (data.website) {
+      form.reset();
+      setStatus({ kind: "ok", message: "Thank you. We have received your message." });
+      return;
+    }
+    delete data.website;
+
+    const def = FORMS[kind];
+    const parsed = def.schema.safeParse(data);
+    if (!parsed.success) {
+      const fieldErrors: Record<string, string> = {};
+      for (const issue of parsed.error.issues) {
+        const k = String(issue.path[0] ?? "form");
+        if (!fieldErrors[k]) fieldErrors[k] = issue.message;
+      }
+      setStatus({ kind: "error", message: "Please check the highlighted fields.", fieldErrors });
+      const first = form.querySelector<HTMLElement>(`[name="${Object.keys(fieldErrors)[0]}"]`);
+      first?.focus();
+      return;
+    }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const built = def.build(parsed.data as any);
     setStatus({ kind: "sending" });
     try {
-      const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+      const res = await fetch(FORM_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(toPayload(built)),
+      });
       const body = await res.json().catch(() => ({}));
-      if (res.ok) {
+      const failed = !res.ok || body.success === false || body.success === "false";
+      if (!failed) {
         form.reset();
-        setStatus({ kind: "ok", message: body.message });
+        setStatus({ kind: "ok", message: built.ack });
       } else {
-        setStatus({ kind: "error", message: body.error || "Something went wrong. Please try again.", fieldErrors: body.fieldErrors });
+        setStatus({ kind: "error", message: `We couldn't send your message just now. Please try again, or email us at ${SITE.email}.` });
       }
     } catch {
-      setStatus({ kind: "error", message: "We couldn't reach the server. Check your connection and try again." });
+      setStatus({ kind: "error", message: `We couldn't reach our form service. Check your connection, or email us at ${SITE.email}.` });
     }
   }
   return { status, onSubmit };

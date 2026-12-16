@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getSettings } from "@/lib/store";
+import { getSettings } from "@/lib/content";
 import { CATEGORIES, PRODUCTS, productPath } from "@/lib/catalog";
 import { SITE, addressLine } from "@/lib/site";
 import { IconInstagram, IconLinkedIn, IconX } from "./Icons";
@@ -68,7 +68,7 @@ export default async function Footer() {
           <nav aria-label="Legal">
             <Link href="/privacy-policy">Privacy policy</Link>
             <Link href="/terms">Terms of sale</Link>
-            <Link href="/sitemap.xml">Sitemap</Link>
+            <a href="/sitemap.xml">Sitemap</a>
           </nav>
         </div>
       </div>

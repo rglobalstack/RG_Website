@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import ProductImage from "@/components/ProductImage";
 import { CATEGORIES, getCategory, productPath, productsIn } from "@/lib/catalog";
-import { getAllMedia } from "@/lib/store";
+import { getAllMedia } from "@/lib/content";
 import { JsonLd, breadcrumbJsonLd, pageMeta } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 

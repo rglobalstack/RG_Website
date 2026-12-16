@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { SITE } from "./site";
+import { SITE, absUrl } from "./site";
 
 export function pageMeta(opts: { title: string; description: string; path: string; keywords?: string[]; image?: string }): Metadata {
-  const url = `${SITE.url}${opts.path}`;
+  const url = absUrl(opts.path);
   return {
     title: opts.title,
     description: opts.description,
@@ -46,5 +46,5 @@ export const orgJsonLd = () => ({
 export const breadcrumbJsonLd = (items: { name: string; path: string }[]) => ({
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
-  itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, item: `${SITE.url}${it.path}` })),
+  itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, item: absUrl(it.path) })),
 });

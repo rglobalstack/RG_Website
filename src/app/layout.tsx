@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/inter/wght.css";
 import "./globals.css";
-import { getSettings } from "@/lib/store";
-import { SITE } from "@/lib/site";
+import { getSettings } from "@/lib/content";
+import { SITE, absUrl } from "@/lib/site";
 
-export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { seo, footer } = await getSettings();
@@ -16,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
     keywords: seo.keywords.split(",").map((k) => k.trim()).filter(Boolean),
     applicationName: SITE.name,
     authors: [{ name: SITE.name, url: SITE.url }],
-    alternates: { canonical: SITE.url },
+    alternates: { canonical: absUrl("/") },
     openGraph: {
       type: "website",
       siteName: SITE.name,

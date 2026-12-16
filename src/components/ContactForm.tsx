@@ -4,7 +4,7 @@ import Link from "next/link";
 import { FieldError, FormResult, Honeypot, useEnquiry } from "./EnquiryForm";
 
 export default function ContactForm() {
-  const { status, onSubmit } = useEnquiry("/api/contact");
+  const { status, onSubmit } = useEnquiry("contact");
   const inv = (n: string) => (status.fieldErrors?.[n] ? { "aria-invalid": true as const, "aria-describedby": `${n}-error` } : {});
   return (
     <form className="form" onSubmit={onSubmit}>

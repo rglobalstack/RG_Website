@@ -1,6 +1,5 @@
-// Product catalogue content. Product images can be replaced from the admin
-// panel (/control-centre); until then each product shows its built-in
-// illustration (see components/Art.tsx).
+// Product catalogue content. Product photos are set in lib/content.ts (MEDIA);
+// until then each product shows its built-in illustration (see components/Art.tsx).
 
 export type ArtKey =
   | "u2" | "edsff" | "sata" | "m2"
