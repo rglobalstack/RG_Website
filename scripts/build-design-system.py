@@ -286,6 +286,7 @@ parts.append(sec("tokens", "12 · Tokens", "Design tokens",
 doc = f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RGlobalstack design system</title>
+<meta name="claude:search" content="Brand and design system for RGlobalstack, a data centre hardware exporter. It shows the Chip Badge logo, colour palette with contrast figures, Inter type scale, spacing, buttons, forms, cards, page patterns and design tokens. Reads like a style guide or brand book for a website.">
 <meta name="description" content="Logo, colour, type, components and voice for RGlobalstack, built around the Chip Badge logo.">
 <link rel="icon" href="{MARK}">
 <style>{css}
