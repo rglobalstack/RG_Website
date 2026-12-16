@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { FORMS, FORM_ENDPOINT, toPayload, type FormKind } from "@/lib/forms";
+import { useEffect, useRef, useState } from "react";
+import { FORMS, FORM_ENDPOINT, MIN_FILL_MS, looksLikeSpam, toPayload, type FormKind } from "@/lib/forms";
 import { SITE } from "@/lib/site";
 
 type Status = { kind: "idle" | "sending" | "ok" | "error"; message?: string; fieldErrors?: Record<string, string> };
@@ -9,6 +9,8 @@ type Status = { kind: "idle" | "sending" | "ok" | "error"; message?: string; fie
 /** Checks the form in the browser, then sends it to the form service, which emails it to us. */
 export function useEnquiry(kind: FormKind) {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const shownAt = useRef(0);
+  useEffect(() => { shownAt.current = Date.now(); }, []);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -16,13 +18,19 @@ export function useEnquiry(kind: FormKind) {
     const data: Record<string, string> = {};
     new FormData(form).forEach((v, k) => { if (typeof v === "string") data[k] = v; });
 
-    // Honeypot: bots fill the hidden field. Pretend it worked.
-    if (data.website) {
+    // Invisible bot checks: a hidden field people never see, or a form sent
+    // faster than a person could fill it. Pretend it worked.
+    const tooFast = !shownAt.current || Date.now() - shownAt.current < MIN_FILL_MS;
+    if (data.website || tooFast) {
       form.reset();
       setStatus({ kind: "ok", message: "Thank you. We have received your message." });
       return;
     }
     delete data.website;
+    if (looksLikeSpam(data)) {
+      setStatus({ kind: "error", message: `Please include no more than two web links, or email the details to ${SITE.email}.` });
+      return;
+    }
 
     const def = FORMS[kind];
     const parsed = def.schema.safeParse(data);

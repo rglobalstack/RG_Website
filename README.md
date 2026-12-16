@@ -52,6 +52,8 @@ Forms post to `https://formsubmit.co/ajax/contact@rglobalstack.com` by default. 
 2. Send one test message from the live Contact page.
 3. Open the activation email FormSubmit sends to that mailbox and confirm. Messages are delivered from then on.
 
+**Spam protection (invisible to visitors):** a hidden honeypot field, a minimum fill time of 3 seconds, a limit of two web links per message, and FormSubmit's phrase blocklist (`_blacklist` in `src/lib/forms.ts`). A full captcha needs a form service that checks captcha tokens on its side, for example Web3Forms with hCaptcha.
+
 After activation FormSubmit shows a private alias address. To keep the email address out of the page source, add it as a repository variable `FORM_ENDPOINT` (for example `https://formsubmit.co/ajax/<alias>`) and re-run the workflow. Any other service that accepts JSON posts (Formspree, Web3Forms, Getform) can be used the same way.
 
 ## Local development

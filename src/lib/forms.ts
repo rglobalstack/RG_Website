@@ -92,8 +92,21 @@ export function toPayload(b: Built): Record<string, string> {
     _replyto: b.email,
     _template: "table",
     _captcha: "false",
+    _honey: "", // FormSubmit drops any message where this is filled in
+    // FormSubmit drops messages that contain any of these phrases.
+    _blacklist: "casino, viagra, cialis, crypto investment, forex signals, seo services, backlinks, guest post, web design services, loan offer",
   };
   for (const [k, v] of b.rows) out[k] = v;
   out.email = b.email; // FormSubmit uses this field as the reply-to address
   return out;
+}
+
+/** Shortest time a person takes to fill in a form; faster submissions are treated as bots. */
+export const MIN_FILL_MS = 3000;
+
+/** More than two links in free text is almost always spam. */
+export function looksLikeSpam(data: Record<string, string>): boolean {
+  const text = Object.values(data).join(" ");
+  const links = text.match(/https?:\/\/|www\./gi) || [];
+  return links.length > 2;
 }
