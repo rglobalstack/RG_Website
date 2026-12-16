@@ -1,0 +1,35 @@
+# Runs on the server in /opt/rglobalstack. The deploy workflow copies this
+# file, the Caddyfile and a fresh .env there on every push to main.
+services:
+  app:
+    image: ${APP_IMAGE:-ghcr.io/rglobalstack/rg_website:latest}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+    volumes:
+      - app-data:/data
+    expose:
+      - "3000"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:-rglobalstack.com}
+      ACME_EMAIL: ${ACME_EMAIL:-contact@rglobalstack.com}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  app-data:   # admin account, settings, enquiries and uploaded photos
+  caddy-data: # HTTPS certificates
+  caddy-config:
