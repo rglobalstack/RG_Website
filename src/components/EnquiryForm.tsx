@@ -118,8 +118,10 @@ export function FormResult({ status }: { status: Status }) {
   if (status.kind === "error")
     return (
       <div className="alert alert-error" role="alert">
-        {status.message}
-        {status.detail && <><br /><small>Form service reply: {status.detail}</small></>}
+        <div>
+          {status.message}
+          {status.detail && <small style={{ display: "block", marginTop: 6 }}>Form service reply: {status.detail}</small>}
+        </div>
       </div>
     );
   return null;

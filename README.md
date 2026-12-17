@@ -54,6 +54,8 @@ Forms post to `https://formsubmit.co/ajax/contact@rglobalstack.com` by default. 
 
 If a form shows "We couldn't send your message", open the page with `?debug=1` added to the address (for example `/contact/?debug=1`) and send again. The form service's own reply then shows under the error, such as "This form needs Activation". Forms give up after 20 seconds if the service does not answer.
 
+**Switching to Web3Forms:** create a free access key at web3forms.com for `contact@rglobalstack.com`, add it as a repository variable `WEB3FORMS_KEY` (Settings › Secrets and variables › Actions › Variables), and re-run the workflow. Both forms then send through Web3Forms with no other change.
+
 **Spam protection (invisible to visitors):** a hidden honeypot field, a minimum fill time of 3 seconds, a limit of two web links per message, and FormSubmit's phrase blocklist (`_blacklist` in `src/lib/forms.ts`). A full captcha needs a form service that checks captcha tokens on its side, for example Web3Forms with hCaptcha.
 
 After activation FormSubmit shows a private alias address. To keep the email address out of the page source, add it as a repository variable `FORM_ENDPOINT` (for example `https://formsubmit.co/ajax/<alias>`) and re-run the workflow. Any other service that accepts JSON posts (Formspree, Web3Forms, Getform) can be used the same way.

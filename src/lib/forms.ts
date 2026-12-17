@@ -7,7 +7,15 @@ import { SITE } from "./site";
  * posted to a form service that emails contact@rglobalstack.com.
  * Default: FormSubmit (no sign-up; the first message sends an activation email).
  */
-export const FORM_ENDPOINT = (process.env.NEXT_PUBLIC_FORM_ENDPOINT || `https://formsubmit.co/ajax/${SITE.email}`).trim();
+/**
+ * Web3Forms access key. Optional: when it is set, forms go to Web3Forms instead.
+ * The key is public by design (it can only send mail to the address it was made for).
+ */
+export const WEB3FORMS_KEY = (process.env.NEXT_PUBLIC_WEB3FORMS_KEY || "").trim();
+
+export const FORM_ENDPOINT = WEB3FORMS_KEY
+  ? "https://api.web3forms.com/submit"
+  : (process.env.NEXT_PUBLIC_FORM_ENDPOINT || `https://formsubmit.co/ajax/${SITE.email}`).trim();
 
 const text = (max: number) => z.string().trim().max(max);
 const required = (label: string, max: number) =>
@@ -85,8 +93,19 @@ export const FORMS = {
 
 export type FormKind = keyof typeof FORMS;
 
-/** Payload in FormSubmit's format; other services ignore the underscore fields. */
+/** Payload for the form service in use (Web3Forms when a key is set, otherwise FormSubmit). */
 export function toPayload(b: Built): Record<string, string> {
+  if (WEB3FORMS_KEY) {
+    const w: Record<string, string> = {
+      access_key: WEB3FORMS_KEY,
+      subject: b.subject,
+      from_name: "RGlobalstack website",
+      botcheck: "",
+    };
+    for (const [k, v] of b.rows) w[k] = v;
+    w.email = b.email; // Web3Forms uses this field as the reply-to address
+    return w;
+  }
   const out: Record<string, string> = {
     _subject: b.subject,
     _replyto: b.email,
