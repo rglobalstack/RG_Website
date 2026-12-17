@@ -48,6 +48,8 @@ Product keys are the `slug` values in `src/lib/catalog.ts`; category photos use 
 
 Forms post to Web3Forms (`https://api.web3forms.com/submit`) with the access key made for `contact@rglobalstack.com`, set as `DEFAULT_WEB3FORMS_KEY` in `src/lib/forms.ts`. The key is public by design: it can only send mail to that address. To change it, edit that line on github.com, or add a repository variable `WEB3FORMS_KEY` (Settings › Secrets and variables › Actions › Variables) and re-run the workflow.
 
+The Get a quote form uses its own Web3Forms key, `DEFAULT_QUOTE_KEY` in the same file (override with a repository variable `WEB3FORMS_QUOTE_KEY`). The contact form keeps the key above.
+
 If a form shows "We couldn't send your message", open the page with `?debug=1` added to the address (for example `/contact/?debug=1`) and send again. The form service's own reply then shows under the error. Forms give up after 20 seconds if the service does not answer.
 
 **Spam protection (invisible to visitors):** a hidden honeypot field, a minimum fill time of 3 seconds, a limit of two web links per message, and Web3Forms' own spam filtering. A visible captcha can be added later with Web3Forms' hCaptcha option.

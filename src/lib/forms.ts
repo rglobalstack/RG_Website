@@ -16,6 +16,11 @@ const envKey = (process.env.NEXT_PUBLIC_WEB3FORMS_KEY || "").trim();
 const envEndpoint = (process.env.NEXT_PUBLIC_FORM_ENDPOINT || "").trim();
 export const WEB3FORMS_KEY = envKey || (envEndpoint ? "" : DEFAULT_WEB3FORMS_KEY);
 
+/** Separate Web3Forms key set up for the Get a quote page. A repository variable WEB3FORMS_QUOTE_KEY overrides it. */
+const DEFAULT_QUOTE_KEY = "059d5bba-6716-46e3-900f-fb5cd89fa8fe";
+const envQuoteKey = (process.env.NEXT_PUBLIC_WEB3FORMS_QUOTE_KEY || "").trim();
+export const WEB3FORMS_QUOTE_KEY = WEB3FORMS_KEY ? envQuoteKey || DEFAULT_QUOTE_KEY : "";
+
 export const FORM_ENDPOINT = WEB3FORMS_KEY
   ? "https://api.web3forms.com/submit"
   : envEndpoint || `https://formsubmit.co/ajax/${SITE.email}`;
@@ -51,7 +56,7 @@ export const contactSchema = z.object({
   consent: z.literal("yes", { message: "Please tick the consent box." }),
 });
 
-export type Built = { subject: string; email: string; rows: [string, string][]; ack: string };
+export type Built = { subject: string; email: string; rows: [string, string][]; ack: string; key?: string };
 
 const CAT: Record<string, string> = { "enterprise-ssd": "Enterprise SSDs", "fiber-cables": "Pre-terminated fiber cables", both: "SSDs and fiber cables" };
 
@@ -61,6 +66,7 @@ export const FORMS = {
     build: (d: z.infer<typeof quoteSchema>): Built => ({
       subject: `Quote request: ${CAT[d.category]} for ${d.company} (${d.country})`,
       email: d.email,
+      key: WEB3FORMS_QUOTE_KEY,
       ack: "Thank you. Your quote request is with our team, and we'll reply by email within one business day.",
       rows: [
         ["Category", CAT[d.category]],
@@ -100,7 +106,7 @@ export type FormKind = keyof typeof FORMS;
 export function toPayload(b: Built): Record<string, string> {
   if (WEB3FORMS_KEY) {
     const w: Record<string, string> = {
-      access_key: WEB3FORMS_KEY,
+      access_key: b.key || WEB3FORMS_KEY,
       subject: b.subject,
       from_name: "RGlobalstack website",
     };
