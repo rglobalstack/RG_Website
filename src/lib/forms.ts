@@ -66,7 +66,7 @@ export const FORMS = {
         ["Category", CAT[d.category]],
         ["Product line", PRODUCTS.find((p) => p.slug === d.product)?.name || "Not specified"],
         ["Quantity", d.quantity],
-        ["Models / specifications", d.details],
+        ["Models and specifications", d.details],
         ["Name", d.name],
         ["Company", d.company],
         ["Phone", d.phone || "—"],

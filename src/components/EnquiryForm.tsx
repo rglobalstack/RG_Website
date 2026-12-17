@@ -84,7 +84,7 @@ export function useEnquiry(kind: FormKind) {
       const failed = !res.ok || body.success === false || body.success === "false";
       if (!failed) {
         form.reset();
-        setStatus({ kind: "ok", message: built.ack });
+        setStatus({ kind: "ok", message: built.ack, detail: debugOn() ? `HTTP ${res.status}: ${raw.slice(0, 400)}` : undefined });
       } else {
         setStatus({
           kind: "error",
@@ -114,7 +114,15 @@ export function FieldError({ status, name }: { status: Status; name: string }) {
 }
 
 export function FormResult({ status }: { status: Status }) {
-  if (status.kind === "ok") return <div className="alert alert-success" role="status">{status.message}</div>;
+  if (status.kind === "ok")
+    return (
+      <div className="alert alert-success" role="status">
+        <div>
+          {status.message}
+          {status.detail && <small style={{ display: "block", marginTop: 6 }}>Form service reply: {status.detail}</small>}
+        </div>
+      </div>
+    );
   if (status.kind === "error")
     return (
       <div className="alert alert-error" role="alert">
