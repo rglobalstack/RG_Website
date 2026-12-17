@@ -311,6 +311,10 @@ table.table { width: 100%; border-collapse: collapse; font-size: var(--text-sm);
 .input:hover, .select:hover, .textarea:hover { border-color: var(--rg-gray-400); }
 .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--color-focus); box-shadow: var(--ring); }
 .input[aria-invalid="true"], .select[aria-invalid="true"], .textarea[aria-invalid="true"] { border-color: var(--color-danger); }
+.input::placeholder, .textarea::placeholder { color: var(--rg-gray-400); opacity: 1; }
+/* Browsers may mark a field red while typing; our own errors appear only after Send. */
+.form :user-invalid { box-shadow: none; outline: none; }
+.form :-moz-ui-invalid { box-shadow: none; outline: none; }
 .check { display: flex; gap: 10px; align-items: flex-start; font-size: var(--text-sm); color: var(--color-text-muted); }
 .check input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--color-primary); flex: none; }
 .segmented { display: inline-flex; padding: 4px; background: var(--rg-gray-100); border-radius: var(--radius-sm); gap: 4px; flex-wrap: wrap; }

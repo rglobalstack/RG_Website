@@ -21,7 +21,7 @@ export const quoteSchema = z.object({
   details: required("the models or specifications", 4000),
   name: required("your name", 120),
   company: required("your company", 160),
-  email: z.string().trim().email("Please enter a valid email address.").max(200),
+  email: z.string({ error: "Please enter your email address." }).trim().min(1, "Please enter your email address.").email("Please enter a valid email address, like name@company.com.").max(200),
   phone,
   country: required("the delivery country", 80),
   requiredBy: text(20).optional().default(""),
@@ -32,7 +32,7 @@ export const quoteSchema = z.object({
 
 export const contactSchema = z.object({
   name: required("your name", 120),
-  email: z.string().trim().email("Please enter a valid email address.").max(200),
+  email: z.string({ error: "Please enter your email address." }).trim().min(1, "Please enter your email address.").email("Please enter a valid email address, like name@company.com.").max(200),
   company: text(160).optional().default(""),
   phone,
   subject: text(80).optional().default("General question"),
