@@ -5,17 +5,20 @@ import { SITE } from "./site";
 /**
  * Form handling for the static site. Forms are checked in the browser and then
  * posted to a form service that emails contact@rglobalstack.com.
- * Default: FormSubmit (no sign-up; the first message sends an activation email).
+ * Default: Web3Forms (key below). FormSubmit is used only when FORM_ENDPOINT is set and no key is.
+ *
+ * Web3Forms access key for contact@rglobalstack.com. It is public by design:
+ * it can only send mail to the address it was made for. A repository variable
+ * WEB3FORMS_KEY overrides it; set FORM_ENDPOINT and an empty key to use another service.
  */
-/**
- * Web3Forms access key. Optional: when it is set, forms go to Web3Forms instead.
- * The key is public by design (it can only send mail to the address it was made for).
- */
-export const WEB3FORMS_KEY = (process.env.NEXT_PUBLIC_WEB3FORMS_KEY || "").trim();
+const DEFAULT_WEB3FORMS_KEY = "dea0a754-620c-4fe0-a329-3fb782214bf2";
+const envKey = (process.env.NEXT_PUBLIC_WEB3FORMS_KEY || "").trim();
+const envEndpoint = (process.env.NEXT_PUBLIC_FORM_ENDPOINT || "").trim();
+export const WEB3FORMS_KEY = envKey || (envEndpoint ? "" : DEFAULT_WEB3FORMS_KEY);
 
 export const FORM_ENDPOINT = WEB3FORMS_KEY
   ? "https://api.web3forms.com/submit"
-  : (process.env.NEXT_PUBLIC_FORM_ENDPOINT || `https://formsubmit.co/ajax/${SITE.email}`).trim();
+  : envEndpoint || `https://formsubmit.co/ajax/${SITE.email}`;
 
 const text = (max: number) => z.string().trim().max(max);
 const required = (label: string, max: number) =>
@@ -100,7 +103,6 @@ export function toPayload(b: Built): Record<string, string> {
       access_key: WEB3FORMS_KEY,
       subject: b.subject,
       from_name: "RGlobalstack website",
-      botcheck: "",
     };
     for (const [k, v] of b.rows) w[k] = v;
     w.email = b.email; // Web3Forms uses this field as the reply-to address

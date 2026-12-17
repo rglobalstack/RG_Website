@@ -5,7 +5,7 @@ Website for **RGlobalstack**: enterprise SSDs and pre-terminated fiber cables, t
 - **Framework:** Next.js 16 (App Router, React 19, TypeScript), exported as static HTML for SEO and speed
 - **Styling:** one design-system stylesheet, `src/app/globals.css` (no UI framework)
 - **Hosting:** GitHub Pages with a custom domain and free HTTPS, published by GitHub Actions on every push to `main`
-- **Forms:** Get a quote and Contact us are checked in the browser and sent through [FormSubmit](https://formsubmit.co) to `contact@rglobalstack.com`
+- **Forms:** Get a quote and Contact us are checked in the browser and sent through [Web3Forms](https://web3forms.com) to `contact@rglobalstack.com`
 - **Editing content:** `src/lib/content.ts` (footer, social links, SEO text, About copy, product photos), edited on github.com
 
 > A server version with an admin panel at `/control-centre`, SMTP email and password reset is kept on the `server-version` branch.
@@ -46,19 +46,13 @@ Product keys are the `slug` values in `src/lib/catalog.ts`; category photos use 
 
 ## Forms
 
-Forms post to `https://formsubmit.co/ajax/contact@rglobalstack.com` by default. FormSubmit needs no sign-up:
+Forms post to Web3Forms (`https://api.web3forms.com/submit`) with the access key made for `contact@rglobalstack.com`, set as `DEFAULT_WEB3FORMS_KEY` in `src/lib/forms.ts`. The key is public by design: it can only send mail to that address. To change it, edit that line on github.com, or add a repository variable `WEB3FORMS_KEY` (Settings › Secrets and variables › Actions › Variables) and re-run the workflow.
 
-1. Make sure the `contact@rglobalstack.com` mailbox exists and receives mail.
-2. Send one test message from the live Contact page.
-3. Open the activation email FormSubmit sends to that mailbox and confirm. Messages are delivered from then on.
+If a form shows "We couldn't send your message", open the page with `?debug=1` added to the address (for example `/contact/?debug=1`) and send again. The form service's own reply then shows under the error. Forms give up after 20 seconds if the service does not answer.
 
-If a form shows "We couldn't send your message", open the page with `?debug=1` added to the address (for example `/contact/?debug=1`) and send again. The form service's own reply then shows under the error, such as "This form needs Activation". Forms give up after 20 seconds if the service does not answer.
+**Spam protection (invisible to visitors):** a hidden honeypot field, a minimum fill time of 3 seconds, a limit of two web links per message, and Web3Forms' own spam filtering. A visible captcha can be added later with Web3Forms' hCaptcha option.
 
-**Switching to Web3Forms:** create a free access key at web3forms.com for `contact@rglobalstack.com`, add it as a repository variable `WEB3FORMS_KEY` (Settings › Secrets and variables › Actions › Variables), and re-run the workflow. Both forms then send through Web3Forms with no other change.
-
-**Spam protection (invisible to visitors):** a hidden honeypot field, a minimum fill time of 3 seconds, a limit of two web links per message, and FormSubmit's phrase blocklist (`_blacklist` in `src/lib/forms.ts`). A full captcha needs a form service that checks captcha tokens on its side, for example Web3Forms with hCaptcha.
-
-After activation FormSubmit shows a private alias address. To keep the email address out of the page source, add it as a repository variable `FORM_ENDPOINT` (for example `https://formsubmit.co/ajax/<alias>`) and re-run the workflow. Any other service that accepts JSON posts (Formspree, Web3Forms, Getform) can be used the same way.
+To use another service that accepts JSON posts (FormSubmit, Formspree, Getform), set the repository variable `FORM_ENDPOINT` and leave `WEB3FORMS_KEY` unset; the code also needs `DEFAULT_WEB3FORMS_KEY` emptied.
 
 ## Local development
 
