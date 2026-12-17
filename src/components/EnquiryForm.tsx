@@ -84,7 +84,7 @@ export function useEnquiry(kind: FormKind) {
       const failed = !res.ok || body.success === false || body.success === "false";
       if (!failed) {
         form.reset();
-        setStatus({ kind: "ok", message: built.ack, detail: debugOn() ? `HTTP ${res.status}: ${raw.slice(0, 400)}` : undefined });
+        setStatus({ kind: "ok", message: built.ack, detail: debugOn() ? `HTTP ${res.status}: ${String(body.message ?? "")} ${raw.slice(0, 300)}`.trim() : undefined });
       } else {
         setStatus({
           kind: "error",
